@@ -30,7 +30,7 @@ The full rule list, with sources and checks, is [RULES.md](https://github.com/od
 ## Git
 
 - Commits and pull request titles: lowercase Conventional Commits, header at most 100 characters.
-- Never push to `main`. Squash merge. Never edit `CHANGELOG.md`; the commit is the entry.
+- Never push to `main`. Squash merge. Never edit `CHANGELOG.md`; the commit is the entry. A Raycast extension is the exception: follow the **raycast-store** skill.
 - No tags, releases or breaking changes without the maintainer's go-ahead.
 - Follow-up work you notice becomes a new issue, not scope in the current pull request.
 

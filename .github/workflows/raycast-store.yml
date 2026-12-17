@@ -1,0 +1,105 @@
+# Raycast Store checks and publishing for a Raycast extension that follows
+# odonckers/conventions. Pin it to a commit of this repository and pass the
+# same commit as `ref`.
+#
+# On pull requests, check the extension against the Store guidelines:
+#
+#   jobs:
+#     store:
+#       uses: odonckers/conventions/.github/workflows/raycast-store.yml@<sha>
+#       with:
+#         ref: <sha>
+#
+# From a workflow_dispatch on main, also publish: `ray publish` opens or updates
+# the raycast/extensions pull request, and the job fills in its description,
+# screenshots and checklist. The `release` environment holds RAY_TOKEN and
+# RAYCAST_GITHUB_TOKEN and waits for the maintainer's approval.
+#
+#   jobs:
+#     publish:
+#       uses: odonckers/conventions/.github/workflows/raycast-store.yml@<sha>
+#       with:
+#         ref: <sha>
+#         publish: true
+#         tested: ${{ inputs.tested }}
+#       secrets: inherit
+
+name: Raycast Store
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The odonckers/conventions commit to check against. Use the same SHA as in `uses:`.
+        required: true
+        type: string
+      publish:
+        description: Run `ray publish` after the check, which then requires screenshots.
+        type: boolean
+        default: false
+      tested:
+        description: The maintainer ran `npm run build` and tested the distribution build in Raycast. Ticks that box on the pull request.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: odonckers/conventions
+          ref: ${{ inputs.ref }}
+          path: .conventions
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Store guidelines
+        env:
+          PUBLISH: ${{ inputs.publish && '--publish' || '' }}
+        run: node .conventions/scripts/raycast-store.mjs check $PUBLISH .
+
+  publish:
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: odonckers/conventions
+          ref: ${{ inputs.ref }}
+          path: .conventions
+          persist-credentials: false
+      # ray publish copies the working tree; keep the conventions checkout out of it.
+      - run: mv .conventions "$RUNNER_TEMP/conventions"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # ray publish commits to the raycast/extensions fork as this identity.
+      - run: |
+          git config --global user.name "Owen Donckers"
+          git config --global user.email "11579289+odonckers@users.noreply.github.com"
+      # No --non-interactive: ray refuses it for public Store extensions.
+      # With both tokens set it never prompts.
+      - run: npm run publish
+        env:
+          RAY_TOKEN: ${{ secrets.RAY_TOKEN }}
+          GITHUB_ACCESS_TOKEN: ${{ secrets.RAYCAST_GITHUB_TOKEN }}
+      - name: Fill in the pull request
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.RAYCAST_GITHUB_TOKEN }}
+          TESTED: ${{ inputs.tested && '--tested' || '' }}
+        run: node "$RUNNER_TEMP/conventions/scripts/raycast-store.mjs" update-pr $TESTED . | tee -a "$GITHUB_STEP_SUMMARY"

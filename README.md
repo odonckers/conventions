@@ -42,6 +42,8 @@ Owen's coding style and preferences, written down and encoded for people and age
    }
    ```
 
+5. For a Raycast extension, call the Raycast Store workflow too: from CI to check the extension against the Store guidelines, and from a hand-run Publish workflow with `publish: true` to send it to the Store and fill in its pull request. See the comment at the top of [`raycast-store.yml`](.github/workflows/raycast-store.yml) and the `raycast-store` skill.
+
 ## Layout
 
 | Path | What it holds |
@@ -50,5 +52,6 @@ Owen's coding style and preferences, written down and encoded for people and age
 | `shared/` | Files that `scripts/sync.mjs` copies into repositories and `--check` compares |
 | `scripts/` | The sync and commit-lint checks. Node.js standard library only |
 | `.github/workflows/conventions.yml` | The reusable workflow other repositories call |
+| `.github/workflows/raycast-store.yml` | The reusable Store check and publish workflow for Raycast extensions |
 | `templates/` | Starting points a repository copies once and then owns, such as `cliff.toml` |
-| `plugins/owen/` | The `owen` Claude Code plugin with the `owen-mode` skill |
+| `plugins/owen/` | The `owen` Claude Code plugin with the `owen-mode` and `raycast-store` skills |

@@ -12,8 +12,8 @@ A project adds its own rules in its AGENTS.md. It never restates these.
 | Rule | Source | Enforced by |
 | --- | --- | --- |
 | Commit headers and pull request titles follow [Conventional Commits 1.0](https://www.conventionalcommits.org/en/v1.0.0/), lowercase, at most 100 characters | All five repos | [`scripts/commit-lint.mjs`](scripts/commit-lint.mjs) in the [Conventions workflow](.github/workflows/conventions.yml) |
-| Squash merge only, so the pull request title becomes the commit on `main` | domestic-ui, redline | Repository settings in odonckers/infra |
-| Never push to `main`. Work goes through a pull request | domestic-ui, mordant | Branch ruleset in odonckers/infra |
+| Squash merge only, so the pull request title becomes the commit on `main` | domestic-ui, redline | `owen-mode`. Squash-only repository settings in odonckers/infra are planned |
+| Never push to `main`. Work goes through a pull request | domestic-ui, mordant | `owen-mode`. A branch ruleset per repository in odonckers/infra is planned |
 | `CHANGELOG.md` is generated from commits with git-cliff and never edited by hand | domestic-ui, redline, mordant | [`templates/cliff.toml`](templates/cliff.toml) and review |
 | No tags, releases or breaking changes without the maintainer's go-ahead | domestic-ui, mordant | `owen-mode` |
 

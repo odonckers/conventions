@@ -1,0 +1,12 @@
+{
+  "name": "odonckers",
+  "description": "Owen Donckers' Claude Code plugins.",
+  "owner": { "name": "Owen Donckers", "url": "https://github.com/odonckers" },
+  "plugins": [
+    {
+      "name": "owen",
+      "source": "./plugins/owen",
+      "description": "owen-mode: work in Owen's style, on top of pstack's poteto-mode."
+    }
+  ]
+}

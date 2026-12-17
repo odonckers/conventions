@@ -1,0 +1,53 @@
+# Shared checks for a repository that follows odonckers/conventions.
+# Call it from the repository's own CI, pinned to a commit of this repository,
+# and pass the same commit as `ref`:
+#
+#   jobs:
+#     conventions:
+#       uses: odonckers/conventions/.github/workflows/conventions.yml@<sha>
+#       with:
+#         ref: <sha>
+
+name: Conventions
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The odonckers/conventions commit to check against. Use the same SHA as in `uses:`.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  conventions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: odonckers/conventions
+          ref: ${{ inputs.ref }}
+          path: .conventions
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Shared files match
+        run: node .conventions/scripts/sync.mjs --check .
+      - name: Pull request title
+        if: github.event_name == 'pull_request' || github.event_name == 'pull_request_target'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: node .conventions/scripts/commit-lint.mjs --title "$TITLE"
+      - name: Commits in the pull request
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node .conventions/scripts/commit-lint.mjs --range "$BASE..$HEAD"
